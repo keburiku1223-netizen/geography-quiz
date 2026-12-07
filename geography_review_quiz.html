@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地理総合・完全復習問題集</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20242b;background:#f4f6f8}
+body{margin:0;padding:16px;max-width:760px;margin-inline:auto}
+h1{font-size:1.45rem;margin:8px 0} .sub{color:#5d6673;font-size:.92rem}
+.panel{background:white;border:1px solid #dce1e7;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #00000008}
+button,select,input{font:inherit;border-radius:10px;padding:11px;border:1px solid #cbd2da}
+button{background:#202b3a;color:white;border:0;font-weight:650;cursor:pointer}
+button.secondary{background:#e9edf2;color:#202b3a} button:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+select{background:white;min-width:140px}
+#question{font-size:1.12rem;line-height:1.65;font-weight:650;margin:14px 0}
+#answer{width:100%;box-sizing:border-box;margin:8px 0}
+.small{font-size:.86rem;color:#66717e}.status{font-weight:700}
+.good{color:#087443}.bad{color:#b42318}
+.hidden{display:none}.chart{width:100%;height:auto;background:#fff;border:1px solid #e2e6eb;border-radius:12px}
+.bar{display:inline-block;width:5%;margin:0 .3%;vertical-align:bottom;background:#b8c9dc;border-radius:3px 3px 0 0}
+.temp{display:inline-block;width:5%;margin:0 .3%;vertical-align:bottom;border-top:3px solid #d47736}
+footer{font-size:.78rem;color:#6b7280;margin:20px 0}
+</style></head><body>
+<h1>地理総合・完全復習問題集</h1>
+<div class="sub">教科書＋プリントまとめ／何周でも挑戦OK</div>
+<div class="panel">
+ <div class="row">
+  <label>出題範囲<br><select id="mode"><option value="all">全範囲</option><option value="terms">用語・説明</option><option value="rain">雨温図</option></select></label>
+  <label>分野<br><select id="category"><option value="all">すべて</option></select></label>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <button id="start">スタート／最初から</button><button class="secondary" id="shuffle">順番をシャッフル</button>
+ </div>
+ <div class="small" id="count"></div>
+</div>
+<div class="panel" id="quiz">
+ <div class="row"><span class="status" id="progress">準備中</span><span class="small" id="score">正解 0 / 0</span></div>
+ <div id="categoryLabel" class="small"></div>
+ <div id="chartWrap" class="hidden"></div>
+ <div id="question">「スタート」を押して始めよう！</div>
+ <input id="answer" placeholder="答えを入力（雨温図は気候区分・都市名）" autocomplete="off">
+ <div class="row"><button id="check">答え合わせ</button><button class="secondary" id="reveal">答えを見る</button></div>
+ <div id="feedback" style="margin-top:12px"></div>
+ <div class="row" style="margin-top:12px"><button class="secondary" id="markWrong">もう一度復習</button><button id="next">次の問題</button></div>
+</div>
+<div class="panel">
+ <div class="row"><div><b>今回の成績</b><div id="summary" class="small">まだ回答していません</div></div><button class="secondary" id="wrongOnly">間違えた問題だけ</button></div>
+</div>
+<footer>※雨温図は各都市の気候の特徴を学ぶための模式的な月別データです。実際の観測値・平年値そのものではありません。解答は表記ゆれに一部対応しています。</footer>
+<script>
+const DATA = {"questions": [{"category": "気候の基礎", "q": "気温・降水量・風など、気候を構成する要素を何という？", "a": "気候要素"}, {"category": "気候の基礎", "q": "緯度・標高・海陸分布など、気候に影響を与える条件を何という？", "a": "気候因子"}, {"category": "気候の基礎", "q": "1日の最高気温と最低気温の差を何という？", "a": "日較差"}, {"category": "気候の基礎", "q": "1年間の最高気温と最低気温の差を何という？", "a": "年較差"}, {"category": "気候の基礎", "q": "海の影響を受け、気温の年較差が小さい気候を何という？", "a": "海洋性気候"}, {"category": "気候の基礎", "q": "内陸部に多く、気温の年較差が大きい気候を何という？", "a": "大陸性気候"}, {"category": "気候の基礎", "q": "地球規模で大気が循環する仕組みを何という？", "a": "大気大循環"}, {"category": "気候の基礎", "q": "赤道付近に形成され、上昇気流が発生する低圧帯は？", "a": "熱帯収束帯"}, {"category": "気候の基礎", "q": "緯度約30度付近に形成される高圧帯は？", "a": "亜熱帯高圧帯"}, {"category": "気候の基礎", "q": "緯度約60度付近に形成される低圧帯は？", "a": "亜寒帯低圧帯"}, {"category": "気候の基礎", "q": "中緯度で西から東へ吹く風は？", "a": "偏西風"}, {"category": "気候の基礎", "q": "地球規模でほぼ一年中、一定の方向に吹く風を何という？", "a": "恒常風"}, {"category": "気候の基礎", "q": "季節によって風向きが変わる風は？", "a": "季節風（モンスーン）"}, {"category": "気候の基礎", "q": "同じ土地で1年間に同じ作物を2回栽培することは？", "a": "二期作"}, {"category": "気候の基礎", "q": "気候区分を考案したドイツの気候学者は？", "a": "ケッペン"}, {"category": "気候の基礎", "q": "ケッペンの気候区分で主に基準となるものは？", "a": "気温と降水量"}, {"category": "気候の基礎", "q": "熱帯で短時間に激しい雨が降る現象は？", "a": "スコール"}, {"category": "気候の基礎", "q": "気温が高く、降水量・湿度が多い状態を表す語は？", "a": "高温多湿"}, {"category": "気候の基礎", "q": "気温の日較差・年較差のうち、1年を通した気温差は？", "a": "年較差"}, {"category": "気候の基礎", "q": "大西洋北東部では、暖流の上を吹く何の影響で西ヨーロッパが温暖になる？", "a": "偏西風"}, {"category": "熱帯", "q": "一年中高温で、降水量が多く、明瞭な乾季がない気候は？", "a": "熱帯雨林気候（Af）"}, {"category": "熱帯", "q": "熱帯雨林気候より乾季があるが、雨季が長い気候は？", "a": "弱い乾季のある熱帯雨林気候（Am／モンスーン気候）"}, {"category": "熱帯", "q": "雨季と乾季がはっきり分かれる熱帯の気候は？", "a": "サバナ気候（Aw）"}, {"category": "熱帯", "q": "熱帯雨林気候に見られる、毎日のように降る激しい雨は？", "a": "スコール"}, {"category": "熱帯", "q": "熱帯雨林気候の代表都市として挙げられたマレーシアの都市は？", "a": "クアラルンプール"}, {"category": "熱帯", "q": "サバナ気候の代表都市として挙げられたオーストラリアの都市は？", "a": "ダーウィン"}, {"category": "熱帯", "q": "熱帯地域などで発生する強い熱帯低気圧のうち、大西洋・北東太平洋での呼び名は？", "a": "ハリケーン"}, {"category": "熱帯", "q": "インド洋などで発生する強い熱帯低気圧の呼び名は？", "a": "サイクロン"}, {"category": "乾燥帯", "q": "降水量が非常に少なく、樹木がほとんど育たない気候は？", "a": "砂漠気候（BW）"}, {"category": "乾燥帯", "q": "砂漠の中で水が得られ、農業や居住が可能な場所は？", "a": "オアシス"}, {"category": "乾燥帯", "q": "人工的に水を引いて農地をうるおすことは？", "a": "灌漑"}, {"category": "乾燥帯", "q": "砂漠を流れる川で、雨季以外は水がないことが多い涸れ川は？", "a": "ワジ"}, {"category": "乾燥帯", "q": "乾燥地域で、砂漠の外から水が流れ込む川を何という？", "a": "外来河川"}, {"category": "乾燥帯", "q": "乾燥地域で家畜とともに移動しながら生活する牧畜は？", "a": "遊牧"}, {"category": "乾燥帯", "q": "砂漠気候より降水量が多く、草原が広がる気候は？", "a": "ステップ気候（BS）"}, {"category": "乾燥帯", "q": "サハラ砂漠南縁に広がる、砂漠化が問題となる半乾燥地域は？", "a": "サヘル地域"}, {"category": "乾燥帯", "q": "サヘルなどで問題となる、土地が劣化して砂漠のようになる現象は？", "a": "砂漠化"}, {"category": "乾燥帯", "q": "中央アジアなどに広がる肥沃な黒色土の分布地域は？", "a": "チェルノーゼム地帯"}, {"category": "乾燥帯", "q": "砂漠気候の代表都市として挙げられたエジプトの都市は？", "a": "カイロ"}, {"category": "乾燥帯", "q": "ステップ気候の代表地点として挙げられた地域名は？", "a": "アルタイ"}, {"category": "温帯", "q": "夏に乾燥し、冬に雨が多い気候は？", "a": "地中海性気候（Cs）"}, {"category": "温帯", "q": "一年を通して降水があり、気温の年較差が小さい気候は？", "a": "西岸海洋性気候（Cfb）"}, {"category": "温帯", "q": "夏に雨が多く、冬に乾燥する気候は？", "a": "温暖冬季少雨気候（Cw）"}, {"category": "温帯", "q": "四季があり、夏に高温多雨、冬に比較的低温となる気候は？", "a": "温暖湿潤気候（Cfa）"}, {"category": "温帯", "q": "地中海性気候の代表都市は？", "a": "ローマ"}, {"category": "温帯", "q": "西岸海洋性気候の代表都市は？", "a": "パリ"}, {"category": "温帯", "q": "温暖湿潤気候の代表都市は？", "a": "東京"}, {"category": "温帯", "q": "硬く小さな葉をもち、乾燥に強い樹木の葉を何という？", "a": "硬葉"}, {"category": "温帯", "q": "複数の作物栽培と家畜飼育を組み合わせる農業は？", "a": "混合農業"}, {"category": "亜寒帯・寒帯・高山", "q": "亜寒帯では冬と夏の気温の特徴は？", "a": "冬は長く寒さが厳しく、夏は短いが暑くなる"}, {"category": "亜寒帯・寒帯・高山", "q": "亜寒帯に広がる、針葉樹を中心とした森林は？", "a": "タイガ"}, {"category": "亜寒帯・寒帯・高山", "q": "地下の土が一年中凍ったままの状態・地層は？", "a": "永久凍土"}, {"category": "亜寒帯・寒帯・高山", "q": "一年を通して降水があり、冬の寒さが厳しい亜寒帯の気候は？", "a": "亜寒帯湿潤気候（Df）"}, {"category": "亜寒帯・寒帯・高山", "q": "冬に乾燥する亜寒帯の気候は？", "a": "亜寒帯冬季少雨気候（Dw）"}, {"category": "亜寒帯・寒帯・高山", "q": "夏が短く、コケ類や地衣類などが見られる寒帯の気候は？", "a": "ツンドラ気候（ET）"}, {"category": "亜寒帯・寒帯・高山", "q": "寒帯のツンドラ気候に広がる、コケ類・地衣類などの植生は？", "a": "ツンドラ"}, {"category": "亜寒帯・寒帯・高山", "q": "一年中気温が低く、氷や雪に覆われる気候は？", "a": "氷雪気候（EF）"}, {"category": "亜寒帯・寒帯・高山", "q": "標高が高いことによって低温となる気候は？", "a": "高山気候"}, {"category": "亜寒帯・寒帯・高山", "q": "ツンドラ気候の代表都市として挙げられたアラスカの都市は？", "a": "バロー"}, {"category": "亜寒帯・寒帯・高山", "q": "氷雪気候の代表地点として挙げられた南極の観測基地は？", "a": "昭和基地"}, {"category": "亜寒帯・寒帯・高山", "q": "高山気候の代表都市として挙げられたペルーの都市は？", "a": "クスコ"}, {"category": "亜寒帯・寒帯・高山", "q": "亜寒帯気候の代表都市として挙げられたロシアの都市は？", "a": "イルクーツク"}, {"category": "地形・農業・資源", "q": "河口付近に土砂が堆積してできる、三角形の低地は？", "a": "三角州（デルタ）"}, {"category": "地形・農業・資源", "q": "サンゴの骨格などが積み重なってできる地形は？", "a": "サンゴ礁"}, {"category": "地形・農業・資源", "q": "古く安定した大陸地殻からなる地域は？", "a": "安定陸塊"}, {"category": "地形・農業・資源", "q": "地震や火山活動が活発な帯状の地域は？", "a": "変動帯"}, {"category": "地形・農業・資源", "q": "地下水が不透水層にはさまれ、圧力を受けている地下水は？", "a": "被圧地下水"}, {"category": "地形・農業・資源", "q": "農作物の収穫が少なくなる端境期に不足しやすいものは？", "a": "農作物（食料）"}, {"category": "地形・農業・資源", "q": "稲を栽培する農業は？", "a": "稲作"}, {"category": "地形・農業・資源", "q": "収穫量を増やすために品種改良された作物の品種は？", "a": "高収量品種"}, {"category": "地形・農業・資源", "q": "高収量品種・肥料・灌漑などの導入による農業生産の急増は？", "a": "緑の革命"}, {"category": "地形・農業・資源", "q": "輸出向けの商品作物を大規模に栽培する農園は？", "a": "プランテーション"}, {"category": "地形・農業・資源", "q": "特定の農産物や鉱産物の輸出に依存する経済は？", "a": "モノカルチャー経済"}, {"category": "地形・農業・資源", "q": "自国で消費するためではなく、販売・輸出を目的に栽培する作物は？", "a": "商品作物"}, {"category": "地形・農業・資源", "q": "農作物の収穫と次の収穫の間で、供給が少なくなる時期は？", "a": "端境期"}, {"category": "地形・農業・資源", "q": "鉱石を地表から掘り出す採掘方法は？", "a": "露天掘り"}, {"category": "地形・農業・資源", "q": "オーストラリア西部のピルバラ地区で豊富な鉱産資源は？", "a": "鉄鉱石"}, {"category": "地形・農業・資源", "q": "オーストラリア東部のボウエン地区で豊富な資源は？", "a": "石炭"}, {"category": "地形・農業・資源", "q": "オーストラリア北部で産出する鉱産資源は？", "a": "ボーキサイト"}, {"category": "地形・農業・資源", "q": "オーストラリア南西部で産出する鉱産資源は？", "a": "金"}, {"category": "地形・農業・資源", "q": "希少で、ハイテク製品などに使われる金属資源の総称は？", "a": "レアメタル"}, {"category": "地形・農業・資源", "q": "食用油の原料として栽培される、熱帯の油脂作物は？", "a": "油やし"}, {"category": "民族・宗教・文化", "q": "複数の民族が一つの国家を構成する国は？", "a": "多民族国家"}, {"category": "民族・宗教・文化", "q": "中国から海外へ移住した中国系住民は？", "a": "華僑"}, {"category": "民族・宗教・文化", "q": "移住先の国籍を取得した中国系住民は？", "a": "華人"}, {"category": "民族・宗教・文化", "q": "マレーシアでマレー人など先住民を優遇する政策は？", "a": "ブミプトラ政策"}, {"category": "民族・宗教・文化", "q": "国や地域で公的に使用される言語は？", "a": "公用語"}, {"category": "民族・宗教・文化", "q": "ある地域で人口・政治的に多数派ではない民族は？", "a": "少数民族"}, {"category": "民族・宗教・文化", "q": "イスラームを信仰する人々は？", "a": "ムスリム"}, {"category": "民族・宗教・文化", "q": "イスラーム法で許された食品は？", "a": "ハラールフード"}, {"category": "民族・宗教・文化", "q": "肉や魚など動物性食品を避ける食生活をする人は？", "a": "菜食主義者（ベジタリアン）"}, {"category": "民族・宗教・文化", "q": "世界各地に広がり、多くの民族に信仰される宗教は？", "a": "世界宗教"}, {"category": "民族・宗教・文化", "q": "特定の民族や地域に深く結びついた宗教は？", "a": "民族宗教"}, {"category": "民族・宗教・文化", "q": "イスラームの聖典は？", "a": "クルアーン"}, {"category": "民族・宗教・文化", "q": "インドで発展し、輪廻や解脱などを重視する宗教は？", "a": "ヒンドゥー教"}, {"category": "民族・宗教・文化", "q": "仏陀の教えをもとに成立した宗教は？", "a": "仏教"}, {"category": "民族・宗教・文化", "q": "イエスの教えをもとに成立した宗教は？", "a": "キリスト教"}, {"category": "民族・宗教・文化", "q": "ユダヤ人の伝統と結びついた宗教は？", "a": "ユダヤ教"}, {"category": "民族・宗教・文化", "q": "イスラーム教徒が1日に行う礼拝の回数は？", "a": "5回"}, {"category": "民族・宗教・文化", "q": "イスラーム暦で日の出から日没まで断食する月は？", "a": "ラマダーン（断食月）"}, {"category": "民族・宗教・文化", "q": "イスラームで一般に飲食が禁じられている代表的なものは？", "a": "豚肉と酒"}, {"category": "民族・宗教・文化", "q": "南アジアのインドで、身分・職業などに関係する伝統的な枠組みは？", "a": "カースト"}, {"category": "民族・宗教・文化", "q": "古代インドの四つの身分区分は？", "a": "ヴァルナ"}, {"category": "民族・宗教・文化", "q": "インド社会で、職業・地域・結婚などと結びつく細かな集団は？", "a": "ジャーティ"}, {"category": "民族・宗教・文化", "q": "インドの公用語の一つで、北部を中心に広く使われる言語は？", "a": "ヒンディー語"}, {"category": "民族・宗教・文化", "q": "他国に支配され、政治・経済を従属させられた地域は？", "a": "植民地"}, {"category": "民族・宗教・文化", "q": "オーストラリアの先住民は？", "a": "アボリジニ"}, {"category": "民族・宗教・文化", "q": "アボリジニの文化で、祖先や創世の物語と結びつく聖地は？", "a": "アボリジニの聖地"}, {"category": "民族・宗教・文化", "q": "太平洋の島々を大きく分ける3地域は？", "a": "ミクロネシア・メラネシア・ポリネシア"}, {"category": "オセアニア・地理", "q": "オーストラリア北東岸に広がる世界最大級のサンゴ礁地帯は？", "a": "グレートバリアリーフ"}, {"category": "オセアニア・地理", "q": "オーストラリア東部を南北に走る山脈は？", "a": "グレートディヴァイディング山脈"}, {"category": "オセアニア・地理", "q": "氷河に削られた谷に海水が入り込んでできた複雑な湾は？", "a": "フィヨルド"}, {"category": "オセアニア・地理", "q": "オーストラリアの熱帯地域で栽培が盛んな油脂作物は？", "a": "油やし"}, {"category": "西アジア・世界経済", "q": "石油輸出によって得られる収入は？", "a": "石油収入（オイルマネー）"}, {"category": "西アジア・世界経済", "q": "西アジアで石油産出国が多く集まる海域沿岸は？", "a": "ペルシア湾岸"}, {"category": "西アジア・世界経済", "q": "世界の石油産業を支配してきた巨大な国際石油企業は？", "a": "国際石油資本（石油メジャー）"}, {"category": "西アジア・世界経済", "q": "石油輸出国が価格や生産政策で協調する組織は？", "a": "石油輸出国機構（OPEC）"}, {"category": "西アジア・世界経済", "q": "イランで近代化・西洋化を進めた国王主導の改革は？", "a": "白い革命"}, {"category": "西アジア・世界経済", "q": "国内産業を保護し、輸入品の代わりを国内で生産しようとする工業化政策は？", "a": "輸入代替型工業化"}, {"category": "西アジア・世界経済", "q": "ブラジル・ロシア・インド・中国・南アフリカなどの新興国グループは？", "a": "BRICS"}, {"category": "西アジア・世界経済", "q": "都市周辺に形成される、貧困層が多く住環境が整っていない居住地区は？", "a": "スラム"}, {"category": "西アジア・世界経済", "q": "所得や生活水準などの差が大きい状態は？", "a": "経済格差"}, {"category": "西アジア・世界経済", "q": "外国から働きに来る人々は？", "a": "外国人労働者"}, {"category": "西アジア・世界経済", "q": "情報通信技術を活用した産業は？", "a": "情報通信技術産業（ICT産業）"}, {"category": "西アジア・世界経済", "q": "特定の農産物・鉱産物などの輸出に頼る経済構造を何という？", "a": "モノカルチャー経済"}, {"category": "西アジア・世界経済", "q": "農産物の収穫量を増やすため、品種改良や灌漑などを導入した変化は？", "a": "緑の革命"}], "rain": [{"city": "クアラルンプール", "climate": "熱帯雨林気候", "zone": "熱帯", "hint": "一年中高温。毎月降水量が多く、明瞭な乾季がない。", "temp": [27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 27, 27], "precip": [190, 160, 220, 280, 210, 130, 130, 150, 190, 260, 290, 250]}, {"city": "カイロ", "climate": "砂漠気候", "zone": "乾燥帯", "hint": "一年中降水量が非常に少ない。気温は夏に高く、冬に下がる。", "temp": [14, 15, 18, 23, 27, 29, 30, 30, 29, 25, 20, 15], "precip": [5, 4, 4, 2, 1, 0, 0, 0, 0, 1, 3, 5]}, {"city": "アルタイ", "climate": "ステップ気候", "zone": "乾燥帯", "hint": "降水量は少なめで、夏に比較的多い。年較差が大きい。", "temp": [-18, -15, -5, 5, 13, 18, 20, 18, 11, 2, -8, -16], "precip": [5, 5, 8, 15, 25, 40, 55, 45, 25, 15, 8, 5]}, {"city": "ローマ", "climate": "地中海性気候", "zone": "温帯", "hint": "夏に乾燥し、冬に降水量が増える。", "temp": [8, 9, 11, 14, 18, 22, 25, 25, 21, 17, 12, 9], "precip": [80, 75, 65, 65, 45, 35, 20, 35, 70, 110, 115, 95]}, {"city": "バロー", "climate": "ツンドラ気候", "zone": "寒帯", "hint": "一年を通して低温。最暖月も10℃未満で、降水量は少ない。", "temp": [-25, -26, -22, -14, -5, 2, 5, 4, 0, -9, -18, -23], "precip": [5, 4, 4, 5, 8, 15, 25, 30, 25, 15, 8, 5]}, {"city": "クスコ", "climate": "高山気候", "zone": "高山気候", "hint": "標高が高く、気温が低め。雨季と乾季が見られる。", "temp": [12, 12, 12, 12, 11, 10, 10, 11, 12, 13, 13, 13], "precip": [160, 140, 100, 40, 10, 5, 5, 10, 25, 50, 80, 130]}, {"city": "ダーウィン", "climate": "サバナ気候", "zone": "熱帯", "hint": "高温で、夏に雨が多く、冬に乾季がある。", "temp": [28, 28, 28, 27, 25, 23, 22, 23, 26, 28, 29, 29], "precip": [420, 370, 310, 100, 20, 5, 1, 5, 15, 70, 140, 250]}, {"city": "パリ", "climate": "西岸海洋性気候", "zone": "温帯", "hint": "一年を通して降水があり、気温の年較差が比較的小さい。", "temp": [5, 6, 9, 12, 16, 19, 21, 21, 17, 13, 8, 6], "precip": [50, 45, 50, 50, 65, 55, 60, 55, 55, 60, 55, 55]}, {"city": "昭和基地", "climate": "氷雪気候", "zone": "寒帯", "hint": "一年中気温が低く、最暖月も0℃未満。", "temp": [-10, -12, -18, -25, -30, -32, -33, -32, -27, -20, -14, -10], "precip": [10, 8, 10, 8, 8, 7, 6, 6, 7, 8, 9, 10]}, {"city": "東京", "climate": "温暖湿潤気候", "zone": "温帯", "hint": "夏に高温多雨。冬は比較的降水量が少なく、四季がある。", "temp": [5, 6, 9, 14, 18, 21, 25, 27, 23, 18, 13, 8], "precip": [50, 55, 115, 125, 140, 170, 155, 170, 210, 200, 95, 55]}, {"city": "イルクーツク", "climate": "亜寒帯気候", "zone": "冷帯（亜寒帯）", "hint": "冬が非常に寒く、年較差が大きい。降水量は夏に多く冬に少ない。", "temp": [-20, -16, -5, 5, 13, 18, 20, 17, 10, 2, -10, -18], "precip": [10, 8, 8, 15, 30, 55, 100, 85, 45, 25, 15, 12]}]};
+const $=id=>document.getElementById(id);
+let pool=[], index=0, correct=0, attempted=0, wrong=[], current=null, answered=false;
+const categories=[...new Set(DATA.questions.map(x=>x.category))];
+categories.forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;$('category').append(o)});
+function allItems(){
+ let mode=$('mode').value, cat=$('category').value;
+ let t= mode==='rain'?[]:DATA.questions.map((x,i)=>({...x,type:'term',id:'t'+i}));
+ let r= mode==='terms'?[]:DATA.rain.map((x,i)=>({...x,type:'rain',id:'r'+i,q:'この雨温図に当てはまる気候区分と都市名を答えよう。'}));
+ if(cat!=='all' && mode!=='rain') t=t.filter(x=>x.category===cat);
+ return [...t,...r];
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(items=null){pool=items||allItems();index=0;correct=0;attempted=0;wrong=[];$('summary').textContent='まだ回答していません';$('count').textContent=pool.length+'問';show()}
+function show(){
+ if(index>=pool.length){$('question').textContent='このセットは終了！';$('answer').classList.add('hidden');$('check').disabled=true;$('reveal').disabled=true;$('next').textContent='最初から';$('feedback').innerHTML='<b>お疲れさま！</b>'; $('progress').textContent='完了';$('summary').textContent=`${attempted}問回答／${correct}問正解（自己採点）`;return}
+ current=pool[index];answered=false;$('answer').classList.remove('hidden');$('answer').value='';$('feedback').textContent='';$('check').disabled=false;$('reveal').disabled=false;$('next').textContent='次の問題';$('progress').textContent=`${index+1} / ${pool.length}`;$('score').textContent=`正解 ${correct} / 回答 ${attempted}`;$('categoryLabel').textContent=current.type==='rain'?'雨温図問題':current.category;
+ $('chartWrap').innerHTML='';$('chartWrap').classList.toggle('hidden',current.type!=='rain');
+ if(current.type==='rain') $('chartWrap').innerHTML=makeChart(current);
+ $('question').textContent=current.type==='rain'?current.q:current.q;
+ $('answer').placeholder=current.type==='rain'?'例：地中海性気候、ローマ':'答えを入力';
+}
+function makeChart(x){
+ const months=['1','2','3','4','5','6','7','8','9','10','11','12'];
+ let maxP=Math.max(...x.precip), minT=Math.min(...x.temp), maxT=Math.max(...x.temp);
+ let bars=x.precip.map((v,i)=>`<div style="display:flex;flex-direction:column;align-items:center;width:7.7%;font-size:10px"><div style="height:90px;display:flex;align-items:end"><div style="width:15px;height:${Math.max(2,v/maxP*85)}px;background:#8db5d8;border-radius:3px 3px 0 0"></div></div><span>${months[i]}</span></div>`).join('');
+ let temps=x.temp.map((v,i)=>`<div style="width:7.7%;text-align:center;font-size:10px">${v}°</div>`).join('');
+ return `<div style="padding:10px"><b>模式雨温図</b><div class="small">青い棒：降水量（相対値）／下段：月平均気温</div><div style="display:flex;align-items:end;justify-content:space-between;margin-top:8px">${bars}</div><div style="display:flex;justify-content:space-between;margin-top:5px">${temps}</div></div>`;
+}
+function normalize(s){return s.toLowerCase().replace(/[　\s（）()・／/]/g,'').replace(/気候/g,'気候').replace(/モンスーン/g,'モンスーン')}
+function accepted(input, target){
+ let aliases=[target];
+ const map={'熱帯雨林気候（Af）':['熱帯雨林気候','Af'],'弱い乾季のある熱帯雨林気候（Am／モンスーン気候）':['モンスーン気候','Am','弱い乾季のある熱帯雨林気候'],'サバナ気候（Aw）':['サバナ気候','Aw'],'砂漠気候（BW）':['砂漠気候','BW'],'ステップ気候（BS）':['ステップ気候','BS'],'地中海性気候（Cs）':['地中海性気候','Cs'],'西岸海洋性気候（Cfb）':['西岸海洋性気候','Cfb'],'温暖冬季少雨気候（Cw）':['温暖冬季少雨気候','Cw'],'温暖湿潤気候（Cfa）':['温暖湿潤気候','Cfa'],'亜寒帯湿潤気候（Df）':['亜寒帯湿潤気候','Df'],'亜寒帯冬季少雨気候（Dw）':['亜寒帯冬季少雨気候','Dw'],'ツンドラ気候（ET）':['ツンドラ気候','ET'],'氷雪気候（EF）':['氷雪気候','EF']};
+ aliases=aliases.concat(map[target]||[]);
+ return aliases.some(a=>normalize(input).includes(normalize(a))||normalize(a).includes(normalize(input))&&normalize(input).length>3);
+}
+function check(reveal=false){
+ if(!current||answered)return;
+ const input=$('answer').value.trim();
+ const target=current.type==='rain'?`${current.climate}／${current.city}`:current.a;
+ const ok=current.type==='rain'?(accepted(input,current.climate)&&accepted(input,current.city)) : accepted(input,target);
+ attempted++;if(ok&&!reveal)correct++;else wrong.push(current);
+ answered=true;
+ $('feedback').innerHTML=`<div class="${ok&&!reveal?'good':'bad'}">${ok&&!reveal?'正解！':'要復習！'}</div><div>答え：<b>${target}</b></div>${current.type==='rain'?`<div class="small">特徴：${current.hint}</div>`:''}`;
+ $('score').textContent=`正解 ${correct} / 回答 ${attempted}`;$('summary').textContent=`${attempted}問回答／${correct}問正解`;
+}
+$('start').onclick=()=>start();$('shuffle').onclick=()=>start(shuffle(allItems()));$('check').onclick=()=>check();$('reveal').onclick=()=>check(true);
+$('next').onclick=()=>{if(index>=pool.length){start();return}if(!answered){$('feedback').textContent='答え合わせか「答えを見る」を押してね。';return}index++;show()};
+$('markWrong').onclick=()=>{if(current){wrong.push(current);$('feedback').textContent='復習リストに追加したよ！'}};
+$('wrongOnly').onclick=()=>{if(!wrong.length){$('summary').textContent='まだ間違えた問題はないよ。';return}start([...new Map(wrong.map(x=>[x.id,x])).values()])};
+$('mode').onchange=()=>{$('count').textContent=allItems().length+'問';$('category').disabled=$('mode').value==='rain'};
+$('category').onchange=()=>{$('count').textContent=allItems().length+'問'};
+$('count').textContent=allItems().length+'問';
+</script></body></html>
